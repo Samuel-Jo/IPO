@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockToday YouTube Pivot Strategy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+        .nav-item.active {
+            background-color: #e2e8f0;
+            border-right: 4px solid #2563eb;
+            font-weight: 700;
+            color: #1e3a8a;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <!-- Chosen Palette: Corporate Trust (Slate Blue & Gold) -->
+    <!-- Application Structure Plan: Dashboard layout with sidebar navigation. 
+         Sections: 
+         1. Strategy Overview (Goals, KPI) 
+         2. Target Audience (Personas) 
+         3. Content Strategy (Topics, Schedule) 
+         4. Roadmap (6-month timeline) 
+         5. Monetization (Funnel Calculator). 
+         Designed to move from high-level vision to specific execution tasks. -->
+    <!-- Visualization & Content Choices: 
+         - Overview: Doughnut chart for content mix (Trust vs Viral).
+         - Audience: Radar chart for persona traits.
+         - Roadmap: Horizontal Bar chart for timeline phases.
+         - Monetization: Interactive calculator with Bar chart for revenue projection.
+         - Rationale: Visualizing the abstract strategy makes it concrete and actionable. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex flex-col md:flex-row overflow-hidden">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-full md:w-64 bg-white border-r border-slate-200 flex-shrink-0 flex flex-col z-20 shadow-sm">
+        <div class="p-6 border-b border-slate-100">
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">StockToday<span class="text-blue-600">Pivot</span></h1>
+            <p class="text-xs text-slate-500 mt-1">유튜브 전략 시뮬레이터</p>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1" id="nav-menu">
+                <!-- Nav items injected by JS -->
+            </ul>
+        </nav>
+        <div class="p-4 border-t border-slate-100 bg-slate-50">
+            <div class="text-xs text-slate-400">목표: 6개월 내 구독자 3,000명</div>
+            <div class="w-full bg-slate-200 h-1.5 rounded-full mt-2">
+                <div class="bg-blue-600 h-1.5 rounded-full" style="width: 5%"></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto relative" id="main-content">
+        <!-- Content injected by JS -->
+    </main>
+
+    <!-- Script Logic -->
+    <script>
+        // --- Data & State ---
+        const appState = {
+            currentTab: 'overview',
+            calculator: {
+                views: 5000,
+                conversionRate: 1.5, // %
+                dealSize: 100 // Average revenue per lead (man-won)
+            }
+        };
+
+        const contentData = {
+            overview: {
+                title: "전략 개요: Authority Pivot",
+                intro: "현재 운영이 중단된 웹사이트를 대신하여, 대표님의 '업계 전문성'을 핵심 자산으로 삼는 유튜브 채널 전략입니다. 뉴스 속보보다는 심층 분석과 인사이트로 신뢰를 구축하여 진성 유저를 모으는 것이 핵심입니다.",
+                kpis: [
+                    { label: "목표 구독자 (6개월)", value: "3,000명", sub: "진성 투자자 중심" },
+                    { label: "예상 월 트래픽", value: "30,000+", sub: "조회수 합계" },
+                    { label: "DB 확보 목표", value: "300건", sub: "월간 잠재 고객" }
+                ],
+                chartConfig: {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['신뢰/분석 (CEO 브랜딩)', '정보/뉴스 (트래픽)', '쇼츠 (유입)', '커뮤니티 (락인)'],
+                        datasets: [{
+                            data: [40, 20, 30, 10],
+                            backgroundColor: ['#1e40af', '#3b82f6', '#93c5fd', '#fbbf24'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            title: { display: true, text: '콘텐츠 구성 비율' }
+                        }
+                    }
+                }
+            },
+            audience: {
+                title: "타겟 오디언스 분석",
+                intro: "비상장 주식 시장은 정보 비대칭이 심합니다. 따라서 대중적인 재미보다는 '돈이 되는 정보'와 '리스크 관리'를 원하는 고관여층을 타겟팅해야 합니다.",
+                personas: [
+                    {
+                        name: "The Hunter (대박 노림수)",
+                        desc: "IPO 직전 종목을 찾아 단기 차익을 노리는 3040 공격적 투자자.",
+                        pain: "정보 부족, 사기 매물에 대한 두려움.",
+                        hook: "IPO 승인 임박 종목 TOP 3"
+                    },
+                    {
+                        name: "The Angel (자산가)",
+                        desc: "세금 이슈와 포트폴리오 다각화를 위해 비상장 주식을 찾는 5060 자산가.",
+                        pain: "신뢰할 수 있는 브로커/채널 부재, 복잡한 절차.",
+                        hook: "비상장 주식 양도소득세 절세 전략"
+                    },
+                    {
+                        name: "The Dreamer (업계 종사자)",
+                        desc: "스타트업 및 벤처캐피탈 업계 동향을 파악하려는 관계자.",
+                        pain: "깊이 있는 업계 인사이트 부족.",
+                        hook: "유니콘 기업의 몰락, 그 이유는?"
+                    }
+                ],
+                chartConfig: {
+                    type: 'radar',
+                    data: {
+                        labels: ['자산 규모', '리스크 감수', '정보 민감도', '거래 빈도', '충성도'],
+                        datasets: [{
+                            label: '핵심 타겟 (VIP)',
+                            data: [90, 70, 95, 40, 85],
+                            borderColor: '#1e40af',
+                            backgroundColor: 'rgba(30, 64, 175, 0.2)'
+                        }, {
+                            label: '일반 대중 (유입용)',
+                            data: [40, 80, 50, 60, 30],
+                            borderColor: '#fbbf24',
+                            backgroundColor: 'rgba(251, 191, 36, 0.2)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { r: { suggestedMin: 0, suggestedMax: 100 } }
+                    }
+                }
+            },
+            content: {
+                title: "콘텐츠 엔진 & 스케줄",
+                intro: "기자가 없으므로 CEO 1인 미디어 형식을 취합니다. 화려한 편집보다는 '내용의 깊이'와 '말의 무게'로 승부합니다.",
+                pillars: [
+                    { title: "비상장 팩트체크", detail: "시장에 떠도는 '카더라' 통신을 대표가 직접 검증. (ex: 두나무 상장설의 진실)" },
+                    { title: "히든 챔피언 발굴", detail: "아직 잘 알려지지 않은 알짜 기업 재무제표 뜯어보기." },
+                    { title: "투자 A to Z", detail: "거래 방법, 통일 주권 확인법, 사기 피하는 법 등 교육 콘텐츠." },
+                    { title: "시장 브리핑 (Shorts)", detail: "주요 비상장 기업 주가 흐름 및 뉴스 1분 요약." }
+                ],
+                schedule: [
+                    { day: "월", type: "Shorts", topic: "주간 비상장 시황 요약" },
+                    { day: "수", type: "Long-form", topic: "심층 분석: 이 기업이 뜬다" },
+                    { day: "금", type: "Shorts", topic: "투자 주의보/꿀팁" },
+                    { day: "토", type: "Community", topic: "구독자 Q&A 및 종목 상담(라이브)" }
+                ]
+            },
+            roadmap: {
+                title: "6개월 성장 로드맵",
+                intro: "초기 2개월은 브랜딩에 집중하고, 중반부터 트래픽을 늘린 뒤, 5-6개월 차에 본격적인 수익화(거래 알선/커뮤니티) 모델을 가동합니다.",
+                phases: [
+                    { phase: "1단계: 기반 구축 (1-2개월)", goal: "신뢰도 확보", tasks: ["채널 아이덴티티 확립", "교육용 에버그린 콘텐츠 10개 업로드", "대표 퍼스널 브랜딩"] },
+                    { phase: "2단계: 확산 (3-4개월)", goal: "구독자 1,000명", tasks: ["숏폼 공격적 발행", "인기 검색어(IPO 예정주) 공략", "알고리즘 최적화"] },
+                    { phase: "3단계: 수익화 (5-6개월)", goal: "구독자 3,000명 & 수익", tasks: ["폐쇄형 커뮤니티(카톡/텔레그램) 오픈", "투자자 매칭 서비스 런칭", "오프라인 세미나"] }
+                ],
+                chartConfig: {
+                    type: 'bar',
+                    data: {
+                        labels: ['1월', '2월', '3월', '4월', '5월', '6월'],
+                        datasets: [{
+                            label: '누적 구독자 목표',
+                            data: [100, 300, 800, 1500, 2200, 3000],
+                            type: 'line',
+                            borderColor: '#fbbf24',
+                            borderWidth: 3,
+                            yAxisID: 'y'
+                        }, {
+                            label: '월간 예상 조회수',
+                            data: [2000, 5000, 15000, 25000, 35000, 50000],
+                            backgroundColor: '#1e40af',
+                            yAxisID: 'y1'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { position: 'left', title: {display: true, text: '구독자 (명)'} },
+                            y1: { position: 'right', grid: {drawOnChartArea: false}, title: {display: true, text: '조회수 (회)'} }
+                        }
+                    }
+                }
+            },
+            funnel: {
+                title: "수익화 모델 & 시뮬레이션",
+                intro: "유튜브 조회수 수익은 미미합니다. 핵심은 유튜브를 '깔때기(Funnel)' 입구로 사용하여 고액 자산가를 비공개 커뮤니티로 유입시키는 것입니다.",
+                model: "유튜브 영상 (신뢰) -> 고정 댓글 링크 (유입) -> 카카오톡/텔레그램 방 (관리) -> 장외 주식 거래 중개/자문 (수익)",
+                simulatorInfo: "아래 슬라이더를 조절하여 잠재 수익을 예측해보세요."
+            }
+        };
+
+        const navItems = [
+            { id: 'overview', icon: '📊', label: '전략 개요' },
+            { id: 'audience', icon: '🎯', label: '타겟 분석' },
+            { id: 'content', icon: '🎬', label: '콘텐츠 전략' },
+            { id: 'roadmap', icon: '🚀', label: '성장 로드맵' },
+            { id: 'funnel', icon: '💰', label: '수익화 모델' }
+        ];
+
+        // --- Setup ---
+        function init() {
+            renderNav();
+            renderContent('overview');
+        }
+
+        function renderNav() {
+            const nav = document.getElementById('nav-menu');
+            nav.innerHTML = navItems.map(item => `
+                <li class="nav-item ${appState.currentTab === item.id ? 'active' : ''} mb-1">
+                    <button onclick="switchTab('${item.id}')" class="w-full text-left px-6 py-3 flex items-center hover:bg-slate-50 transition-colors rounded-r-lg">
+                        <span class="mr-3 text-lg">${item.icon}</span>
+                        <span class="text-sm font-medium text-slate-600 ${appState.currentTab === item.id ? 'text-blue-800' : ''}">${item.label}</span>
+                    </button>
+                </li>
+            `).join('');
+        }
+
+        function switchTab(tabId) {
+            appState.currentTab = tabId;
+            renderNav();
+            renderContent(tabId);
+        }
+
+        // --- Main Content Renderer ---
+        function renderContent(tabId) {
+            const main = document.getElementById('main-content');
+            const data = contentData[tabId];
+            
+            let html = `
+                <div class="p-6 md:p-10 max-w-7xl mx-auto fade-in pb-20">
+                    <div class="mb-8">
+                        <h2 class="text-3xl font-bold text-slate-800 mb-4">${data.title}</h2>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <p class="text-slate-600 leading-relaxed text-lg">💡 ${data.intro}</p>
+                        </div>
+                    </div>
+            `;
+
+            if (tabId === 'overview') {
+                html += `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        ${data.kpis.map(kpi => `
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 text-center">
+                                <div class="text-sm text-slate-500 mb-1">${kpi.label}</div>
+                                <div class="text-3xl font-bold text-blue-700">${kpi.value}</div>
+                                <div class="text-xs text-slate-400 mt-2">${kpi.sub}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <h3 class="text-lg font-bold mb-4 text-slate-700 border-b pb-2">콘텐츠 배합 전략</h3>
+                        <div class="chart-container">
+                            <canvas id="overviewChart"></canvas>
+                        </div>
+                        <p class="mt-4 text-sm text-slate-500 text-center">대표님의 전문성을 보여주는 '신뢰/분석' 콘텐츠가 중심이 되어야 합니다.</p>
+                    </div>
+                `;
+            } else if (tabId === 'audience') {
+                html += `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <h3 class="text-lg font-bold mb-4 text-slate-700">핵심 페르소나 (Persona)</h3>
+                            <div class="space-y-4">
+                                ${data.personas.map(p => `
+                                    <div class="p-4 bg-slate-50 rounded-lg border border-slate-100 hover:border-blue-300 transition-colors">
+                                        <div class="flex items-center mb-2">
+                                            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold mr-3">${p.name[0]}</div>
+                                            <h4 class="font-bold text-slate-800">${p.name}</h4>
+                                        </div>
+                                        <p class="text-sm text-slate-600 mb-2">${p.desc}</p>
+                                        <div class="text-xs bg-white p-2 rounded text-slate-500 border border-slate-100">
+                                            <span class="text-red-500 font-bold">Pain Point:</span> ${p.pain}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-center">
+                            <h3 class="text-lg font-bold mb-4 text-slate-700 text-center">타겟 특성 분석</h3>
+                            <div class="chart-container">
+                                <canvas id="audienceChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (tabId === 'content') {
+                html += `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <h3 class="text-lg font-bold mb-4 text-slate-700">🎬 콘텐츠 4대 기둥 (Pillars)</h3>
+                            <div class="space-y-4">
+                                ${data.pillars.map((p, i) => `
+                                    <div class="flex items-start">
+                                        <div class="text-2xl mr-3 opacity-50">0${i+1}</div>
+                                        <div>
+                                            <h4 class="font-bold text-slate-800">${p.title}</h4>
+                                            <p class="text-sm text-slate-600 mt-1">${p.detail}</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                            <h3 class="text-lg font-bold mb-4 text-slate-700">🗓️ 주간 편성표 (Weekly)</h3>
+                            <div class="grid grid-cols-1 gap-3">
+                                ${data.schedule.map(s => `
+                                    <div class="flex items-center p-3 border-b border-slate-100 last:border-0">
+                                        <span class="w-10 font-bold text-slate-400">${s.day}</span>
+                                        <span class="px-2 py-1 text-xs font-bold rounded ${s.type === 'Shorts' ? 'bg-red-100 text-red-600' : s.type === 'Community' ? 'bg-amber-100 text-amber-600' : 'bg-blue-100 text-blue-600'} mr-3 w-20 text-center">${s.type}</span>
+                                        <span class="text-sm text-slate-700 truncate">${s.topic}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-xl border border-blue-100">
+                        <h4 class="font-bold text-blue-800 mb-2">💡 제작 팁</h4>
+                        <p class="text-sm text-blue-700">기자가 없어도 됩니다. 대표님의 책상에서 <span class="font-bold underline">스마트폰 하나로 촬영해도 충분</span>합니다. 중요한 것은 화려한 영상미가 아니라, 투자자가 정말 궁금해하는 '고급 정보'를 '진솔하게' 전달하는 것입니다.</p>
+                    </div>
+                `;
+            } else if (tabId === 'roadmap') {
+                html += `
+                    <div class="space-y-6 mb-8">
+                        ${data.phases.map((phase, idx) => `
+                            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 ${idx === 0 ? 'border-blue-500' : idx === 1 ? 'border-indigo-500' : 'border-amber-500'}">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-bold text-slate-800">${phase.phase}</h3>
+                                    <span class="text-xs font-bold px-2 py-1 rounded bg-slate-100 text-slate-600">Goal: ${phase.goal}</span>
+                                </div>
+                                <ul class="list-disc list-inside text-sm text-slate-600 space-y-1 ml-2">
+                                    ${phase.tasks.map(t => `<li>${t}</li>`).join('')}
+                                </ul>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <h3 class="text-lg font-bold mb-4 text-slate-700">성장 예측 시뮬레이션</h3>
+                        <div class="chart-container">
+                            <canvas id="roadmapChart"></canvas>
+                        </div>
+                    </div>
+                `;
+            } else if (tabId === 'funnel') {
+                html += `
+                    <div class="bg-slate-800 text-white p-6 rounded-xl shadow-sm mb-8">
+                        <h3 class="text-lg font-bold mb-2">💎 핵심 수익 모델: 리드 생성 (Lead Gen)</h3>
+                        <p class="text-sm text-slate-300 opacity-90">${data.model}</p>
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-slate-700 rounded-full text-xs">광고 수익 (부수적)</span>
+                            <span class="px-3 py-1 bg-blue-600 rounded-full text-xs font-bold">거래 수수료/자문료 (핵심)</span>
+                            <span class="px-3 py-1 bg-slate-700 rounded-full text-xs">유료 멤버십 (확장)</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                        <h3 class="text-lg font-bold mb-6 text-slate-700">🧮 수익 시뮬레이터</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-600 mb-2">월간 조회수 (Traffic)</label>
+                                <input type="range" min="1000" max="100000" step="1000" value="${appState.calculator.views}" id="input-views" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                                <div class="text-right font-bold text-blue-600 mt-1" id="val-views">5,000회</div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-600 mb-2">상담 전환율 (Conversion)</label>
+                                <input type="range" min="0.1" max="5.0" step="0.1" value="${appState.calculator.conversionRate}" id="input-conv" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                                <div class="text-right font-bold text-blue-600 mt-1" id="val-conv">1.5%</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-6 rounded-lg border border-slate-100">
+                            <div class="grid grid-cols-3 gap-4 text-center divide-x divide-slate-200">
+                                <div>
+                                    <div class="text-xs text-slate-500 mb-1">잠재 고객 (DB)</div>
+                                    <div class="text-2xl font-bold text-slate-800" id="result-leads">0명</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-slate-500 mb-1">실거래/자문 (10%)</div>
+                                    <div class="text-2xl font-bold text-slate-800" id="result-deals">0건</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-slate-500 mb-1">예상 수익 (월)</div>
+                                    <div class="text-2xl font-bold text-amber-600" id="result-revenue">0만원</div>
+                                </div>
+                            </div>
+                            <p class="text-xs text-center text-slate-400 mt-4">* 건당 수익(수수료/자문료)을 평균 100만원으로 가정한 추정치입니다.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `</div>`; // Close main container
+            main.innerHTML = html;
+
+            // Initialize specific tab logic
+            if (tabId === 'overview') initOverviewChart(data.chartConfig);
+            if (tabId === 'audience') initAudienceChart(data.chartConfig);
+            if (tabId === 'roadmap') initRoadmapChart(data.chartConfig);
+            if (tabId === 'funnel') initCalculator();
+        }
+
+        // --- Chart & Calculator Logic ---
+
+        let currentChart = null;
+
+        function initOverviewChart(config) {
+            const ctx = document.getElementById('overviewChart').getContext('2d');
+            if (currentChart) currentChart.destroy();
+            currentChart = new Chart(ctx, config);
+        }
+
+        function initAudienceChart(config) {
+            const ctx = document.getElementById('audienceChart').getContext('2d');
+            if (currentChart) currentChart.destroy();
+            currentChart = new Chart(ctx, config);
+        }
+
+        function initRoadmapChart(config) {
+            const ctx = document.getElementById('roadmapChart').getContext('2d');
+            if (currentChart) currentChart.destroy();
+            currentChart = new Chart(ctx, config);
+        }
+
+        function initCalculator() {
+            const vInput = document.getElementById('input-views');
+            const cInput = document.getElementById('input-conv');
+            
+            const update = () => {
+                const views = parseInt(vInput.value);
+                const rate = parseFloat(cInput.value);
+                
+                document.getElementById('val-views').textContent = views.toLocaleString() + '회';
+                document.getElementById('val-conv').textContent = rate + '%';
+
+                const leads = Math.round(views * (rate / 100));
+                const deals = Math.round(leads * 0.1); // Assuming 10% of leads actually transact
+                const revenue = deals * appState.calculator.dealSize; // 100 man-won per deal
+
+                document.getElementById('result-leads').textContent = leads + '명';
+                document.getElementById('result-deals').textContent = deals + '건';
+                document.getElementById('result-revenue').textContent = revenue.toLocaleString() + '만원';
+            };
+
+            vInput.addEventListener('input', update);
+            cInput.addEventListener('input', update);
+            update(); // Initial run
+        }
+
+        // Start App
+        init();
+
+    </script>
+</body>
+</html>
